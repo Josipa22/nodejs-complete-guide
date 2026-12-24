@@ -17,7 +17,6 @@ const productValidators = [
         .isString()
         .isLength({ min: 3 })
         .withMessage('Title must be at least 3 characters long.'),
-    body('imageUrl').trim().isURL().withMessage('Please enter a valid image URL.'),
     body('price').isFloat().withMessage('Please enter a valid price.'),
     body('description')
         .trim()
