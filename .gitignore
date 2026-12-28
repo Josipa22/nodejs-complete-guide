@@ -11,3 +11,7 @@ npm-debug.log*
 # uploaded product images
 images/*
 !images/.gitkeep
+
+# generated invoices
+data/invoices/*
+!data/invoices/.gitkeep

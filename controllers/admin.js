@@ -1,6 +1,8 @@
 const Product = require('../models/product');
 const { validationResult } = require('express-validator');
 
+const fileHelper = require('../util/file');
+
 exports.getAddProduct = (req, res, next) => {
     res.render('admin/edit-product', {
         isAuthenticated: req.session.isLoggedIn,
@@ -18,7 +20,7 @@ exports.postAddProduct = (req, res, next) => {
     const price = req.body.price;
     const description = req.body.description;
     const image = req.file;
-    
+
     if (!image) {
         return res.status(422).render('admin/edit-product', {
             isAuthenticated: req.session.isLoggedIn,
@@ -139,6 +141,7 @@ exports.postEditProduct = (req, res, next) => {
             product.description = updatedDescription;
             // keep the old image unless a new one was uploaded
             if (image) {
+                fileHelper.deleteFile(product.imageUrl);
                 product.imageUrl = '/' + image.path;
             }
 
@@ -176,8 +179,15 @@ exports.getProducts = (req, res, next) => {
 
 exports.postDeleteProduct = (req, res, next) => {
     const prodId = req.body.productId;
-    // only deletes the product if it belongs to the logged-in user
-    Product.deleteOne({ _id: prodId, userId: req.user._id })
+    // only finds and deletes the product if it belongs to the logged-in user
+    Product.findOne({ _id: prodId, userId: req.user._id })
+        .then((product) => {
+            if (!product) {
+                throw new Error('Product not found.');
+            }
+            fileHelper.deleteFile(product.imageUrl);
+            return Product.deleteOne({ _id: prodId, userId: req.user._id });
+        })
         .then(() => {
             console.log('DESTROYED PRODUCT');
             res.redirect('/admin/products');
