@@ -7,3 +7,7 @@ npm-debug.log*
 .DS_Store
 
 *.log
+
+# uploaded product images
+images/*
+!images/.gitkeep
