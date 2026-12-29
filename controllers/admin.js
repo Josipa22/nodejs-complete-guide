@@ -2,6 +2,7 @@ const Product = require('../models/product');
 const { validationResult } = require('express-validator');
 
 const fileHelper = require('../util/file');
+const { getPage, getPagination, findPage } = require('../util/pagination');
 
 exports.getAddProduct = (req, res, next) => {
     res.render('admin/edit-product', {
@@ -159,15 +160,24 @@ exports.postEditProduct = (req, res, next) => {
 };
 
 exports.getProducts = (req, res, next) => {
-    Product.find({ userId: req.user._id })
-        // .select('title price -_id')
-        // .populate('userId', 'name') //the id will always be retrieved unless specifically excluded
+    const page = getPage(req);
+    const filter = { userId: req.user._id };
+    let totalItems;
+
+    Product.countDocuments(filter)
+        .then((numProducts) => {
+            totalItems = numProducts;
+            // .select('title price -_id')
+            // .populate('userId', 'name') //the id will always be retrieved unless specifically excluded
+            return findPage(Product.find(filter), page);
+        })
         .then((products) => {
             res.render('admin/products', {
                 isAuthenticated: req.session.isLoggedIn,
                 prods: products,
                 pageTitle: 'Admin Products',
                 path: '/admin/products',
+                ...getPagination(page, totalItems),
             });
         })
         .catch((err) => {

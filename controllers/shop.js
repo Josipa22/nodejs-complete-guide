@@ -6,11 +6,18 @@ const PDFDocument = require('pdfkit');
 const Product = require('../models/product');
 const Order = require('../models/order');
 
+const { getPage, getPagination, findPage } = require('../util/pagination');
+
 exports.getProducts = (req, res, next) => {
-    // it gives us the products when using mongoose
-    Product.find()
+    const page = getPage(req);
+    let totalItems;
+
+    Product.countDocuments()
+        .then((numProducts) => {
+            totalItems = numProducts;
+            return findPage(Product.find(), page);
+        })
         .then((products) => {
-            console.log(products);
             res.render('shop/product-list', {
                 prods: products,
                 pageTitle: 'All Products',
@@ -18,6 +25,7 @@ exports.getProducts = (req, res, next) => {
                 hasProducts: products.length > 0,
                 activeShop: true,
                 productCSS: true,
+                ...getPagination(page, totalItems),
             });
         })
         .catch((err) => {
@@ -49,12 +57,20 @@ exports.getProduct = (req, res, next) => {
 };
 
 exports.getIndex = (req, res, next) => {
-    Product.find()
+    const page = getPage(req);
+    let totalItems;
+
+    Product.countDocuments()
+        .then((numProducts) => {
+            totalItems = numProducts;
+            return findPage(Product.find(), page);
+        })
         .then((products) => {
             res.render('shop/index', {
                 prods: products,
                 pageTitle: 'Shop',
                 path: '/',
+                ...getPagination(page, totalItems),
             });
         })
         .catch((err) => {
